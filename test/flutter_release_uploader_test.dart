@@ -20,7 +20,7 @@ void main() {
       }
     });
 
-    test('reads semantic version from pubspec.yaml', () async {
+    test('reads full version including build number from pubspec.yaml', () async {
       final pubspec = File(p.join(tempDir.path, 'pubspec.yaml'));
       await pubspec.writeAsString('''
 name: demo
@@ -31,7 +31,7 @@ environment:
 
       final version = await service.getVersion(tempDir.path);
 
-      expect(version, '2.4.7');
+      expect(version, '2.4.7+12');
     });
 
     test('throws when pubspec.yaml is missing', () {

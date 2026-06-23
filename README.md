@@ -10,8 +10,8 @@ This package provides:
 ## Features
 
 - Run `flutter build apk --release`
-- Read the app version from `pubspec.yaml`
-- Rename the APK with a versioned file name
+- Read the app version from the Flutter project's `pubspec.yaml` (e.g. `1.2.0+5`)
+- Rename the APK with a versioned file name (e.g. `ClientApp_v1.2.0+5.apk`)
 - Upload the APK to a Google Drive folder via OAuth 2.0
 
 ## Requirements
@@ -20,6 +20,7 @@ This package provides:
 - Flutter SDK installed and on your `PATH`
 - A Google Cloud project with the **Google Drive API** enabled
 - OAuth 2.0 **Desktop** credentials
+- A **Google Drive folder** where APKs will be uploaded (see [CLI options](#cli-options-explained))
 
 ## Google Cloud setup
 
@@ -83,17 +84,129 @@ flutter_release_uploader \
   --client-secret your-client-secret
 ```
 
-### CLI options
+### CLI options explained
 
-| Option | Description |
-| --- | --- |
-| `-p`, `--project-path` | Flutter project root (default: current directory) |
-| `-f`, `--folder-id` | Google Drive folder ID (**required**) |
-| `-n`, `--name-prefix` | APK name prefix (default: `app`) |
-| `--skip-build` | Skip `flutter build` and upload an existing APK |
-| `--apk-path` | APK path when using `--skip-build` |
-| `--client-id` | OAuth client ID (or `GOOGLE_CLIENT_ID`) |
-| `--client-secret` | OAuth client secret (or `GOOGLE_CLIENT_SECRET`) |
+| Option | Required | Description |
+| --- | --- | --- |
+| `-f`, `--folder-id` | **Yes** | The Google Drive folder ID where the APK will be uploaded. See [below](#what-is-the-drive-folder-id) |
+| `-p`, `--project-path` | No | Path to your Flutter project root. Defaults to the current directory. Must contain `pubspec.yaml`. |
+| `-n`, `--name-prefix` | No | Prefix for the uploaded APK file name. The app version from `pubspec.yaml` is appended. Default: `app` → `app_v1.2.0+5.apk` |
+| `--skip-build` | No | Skip `flutter build apk --release` and upload an APK that already exists on disk. |
+| `--apk-path` | No | Path to an existing APK. Only used with `--skip-build`. Defaults to `build/app/outputs/flutter-apk/app-release.apk` inside the project. |
+| `--client-id` | No* | Google OAuth client ID. Can also be set with `GOOGLE_CLIENT_ID`. |
+| `--client-secret` | No* | Google OAuth client secret. Can also be set with `GOOGLE_CLIENT_SECRET`. |
+| `-h`, `--help` | No | Show usage help. |
+
+\* Credentials are required for upload, but can come from environment variables instead of CLI flags.
+
+#### What is the Drive folder ID?
+
+The **folder ID** (`--folder-id`) tells the CLI **which Google Drive folder** to upload your APK into.
+
+It is **not** your Google account email, and it is **not** the APK file name. It is a unique ID that Google assigns to every folder in Drive — similar to a folder's address on Drive.
+
+##### How to find your folder ID
+
+1. Open [Google Drive](https://drive.google.com) in your browser.
+2. Create a folder for your releases (for example: `App Releases`).
+3. Open that folder.
+4. Look at the URL in your browser's address bar:
+
+```text
+https://drive.google.com/drive/folders/1nDyZuf472ccwOtGWSG9WF9UPoQw_j7vh
+                                      └──────────────────────────────────┘
+                                              this is your folder ID
+```
+
+5. Copy only the long string **after** `/folders/`.
+
+In this example, the folder ID is:
+
+```text
+1nDyZuf472ccwOtGWSG9WF9UPoQw_j7vh
+```
+
+Use that value with `--folder-id`:
+
+```bash
+flutter_release_uploader --folder-id 1nDyZuf472ccwOtGWSG9WF9UPoQw_j7vh ...
+```
+
+##### Tips
+
+- The Google account you sign in with during OAuth must have **permission to upload** to that folder.
+- If the folder is inside a shared drive or shared with you, make sure you have **Editor** access.
+- You can reuse the same folder ID for every release — each upload creates a new file in that folder.
+- Keep the folder ID in an environment variable or CI secret if you use automation:
+
+```bash
+export DRIVE_FOLDER_ID=1nDyZuf472ccwOtGWSG9WF9UPoQw_j7vh
+flutter_release_uploader --folder-id "$DRIVE_FOLDER_ID" ...
+```
+
+#### `--project-path`
+
+Points to the Flutter app you want to build and upload.
+
+**Example:**
+
+```bash
+--project-path /Users/me/projects/my_flutter_app
+```
+
+If you run the command from inside your Flutter project, you can omit this flag.
+
+#### `--name-prefix`
+
+Controls the uploaded file name. The version is read automatically from `pubspec.yaml`.
+
+| `pubspec.yaml` version | `--name-prefix` | Uploaded file name |
+| --- | --- | --- |
+| `1.2.0+5` | `ClientApp` | `ClientApp_v1.2.0+5.apk` |
+| `1.0.0+1` | `untitled_App` | `untitled_App_v1.0.0+1.apk` |
+
+#### `--skip-build` and `--apk-path`
+
+Use these when you already built an APK and only want to upload it:
+
+```bash
+flutter_release_uploader \
+  --folder-id YOUR_DRIVE_FOLDER_ID \
+  --skip-build \
+  --apk-path build/app/outputs/flutter-apk/app-release.apk
+```
+
+#### `--client-id` and `--client-secret`
+
+Your Google OAuth **Desktop app** credentials. Prefer environment variables so secrets are not saved in shell history:
+
+```bash
+export GOOGLE_CLIENT_ID=820197701305-xxxxx.apps.googleusercontent.com
+export GOOGLE_CLIENT_SECRET=GOCSPX-xxxxx
+```
+
+### Full example
+
+```bash
+export GOOGLE_CLIENT_ID=your-client-id
+export GOOGLE_CLIENT_SECRET=your-client-secret
+
+flutter_release_uploader \
+  --project-path /path/to/flutter/project \
+  --folder-id 1nDyZuf472ccwOtGWSG9WF9UPoQw_j7vh \
+  --name-prefix ClientApp
+```
+
+Expected output after a successful upload:
+
+```text
+Building release APK...
+Upload complete.
+  Version: 1.2.0+5
+  Local APK: /path/to/ClientApp_v1.2.0+5.apk
+  Drive file: ClientApp_v1.2.0+5.apk
+  Drive file ID: 1abcXYZ...
+```
 
 ## Library usage
 
@@ -145,24 +258,6 @@ await driveService.uploadFile(
   fileName: 'MyApp_v$version.apk',
 );
 ```
-
-## Finding your Drive folder ID
-
-Open the folder in Google Drive. The URL looks like:
-
-```text
-https://drive.google.com/drive/folders/FOLDER_ID_HERE
-```
-
-Use the `FOLDER_ID_HERE` value with `--folder-id`.
-
-## Publishing notes
-
-Before publishing to [pub.dev](https://pub.dev):
-
-1. Replace the placeholder `repository` and `issue_tracker` URLs in `pubspec.yaml`.
-2. Run `dart pub publish --dry-run`.
-3. Run `dart test` and `dart analyze`.
 
 ## License
 

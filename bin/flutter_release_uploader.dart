@@ -15,7 +15,8 @@ Future<void> main(List<String> arguments) async {
     ..addOption(
       'folder-id',
       abbr: 'f',
-      help: 'Google Drive folder ID for the upload.',
+      help:
+          'Google Drive folder ID (from drive.google.com/drive/folders/FOLDER_ID).',
       mandatory: true,
     )
     ..addOption(
@@ -139,4 +140,7 @@ void _printUsage(ArgParser parser) {
   stdout.writeln('\nEnvironment variables:');
   stdout.writeln('  GOOGLE_CLIENT_ID      Google OAuth client ID');
   stdout.writeln('  GOOGLE_CLIENT_SECRET  Google OAuth client secret');
+  stdout.writeln('\nFolder ID:');
+  stdout.writeln('  Open a folder in Google Drive and copy the ID from the URL:');
+  stdout.writeln('  https://drive.google.com/drive/folders/<FOLDER_ID>');
 }

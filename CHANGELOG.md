@@ -1,3 +1,9 @@
+## 1.0.1
+
+- Read full app version from `pubspec.yaml`, including build number (e.g. `1.2.0+5`).
+- Expand README with detailed CLI option explanations and Drive folder ID guide.
+- Improve CLI help text and credential error messages.
+
 ## 1.0.0
 
 - Initial public release.

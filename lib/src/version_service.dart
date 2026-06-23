@@ -5,7 +5,9 @@ import 'package:path/path.dart' as p;
 import 'exceptions.dart';
 
 class VersionService {
-  /// Reads the semantic version from [projectPath]/pubspec.yaml.
+  /// Reads the full version from [projectPath]/pubspec.yaml.
+  ///
+  /// Returns values like `1.2.0` or `1.2.0+5` (version + build number).
   Future<String> getVersion(String projectPath) async {
     final pubspec = File(p.join(projectPath, 'pubspec.yaml'));
 
@@ -18,12 +20,13 @@ class VersionService {
     final content = await pubspec.readAsString();
 
     final match = RegExp(
-      r'version:\s*([0-9]+\.[0-9]+\.[0-9]+)',
+      r'^version:\s*(\S+)',
+      multiLine: true,
     ).firstMatch(content);
 
     if (match == null) {
       throw VersionNotFoundException(
-        'No semantic version found in pubspec.yaml',
+        'No version found in pubspec.yaml',
       );
     }
 
