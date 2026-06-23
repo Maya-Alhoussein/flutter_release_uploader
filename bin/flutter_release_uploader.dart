@@ -70,18 +70,34 @@ Future<void> main(List<String> arguments) async {
   final skipBuild = results.flag('skip-build');
   final apkPath = results.option('apk-path');
 
-  DriveCredentials? credentials;
+  DriveCredentials credentials;
   final clientId = results.option('client-id') ??
       Platform.environment['GOOGLE_CLIENT_ID'];
   final clientSecret = results.option('client-secret') ??
       Platform.environment['GOOGLE_CLIENT_SECRET'];
 
-  if (clientId != null && clientSecret != null) {
-    credentials = DriveCredentials(
-      clientId: clientId,
-      clientSecret: clientSecret,
+  if (clientId == null ||
+      clientId.isEmpty ||
+      clientSecret == null ||
+      clientSecret.isEmpty) {
+    stderr.writeln(
+      'Missing Google OAuth credentials.\n'
+      '\n'
+      'Set environment variables:\n'
+      '  export GOOGLE_CLIENT_ID=your-client-id\n'
+      '  export GOOGLE_CLIENT_SECRET=your-client-secret\n'
+      '\n'
+      'Or pass CLI flags:\n'
+      '  --client-id your-client-id --client-secret your-client-secret',
     );
+    exitCode = 64;
+    return;
   }
+
+  credentials = DriveCredentials(
+    clientId: clientId,
+    clientSecret: clientSecret,
+  );
 
   final config = ReleaseUploaderConfig(
     projectPath: projectPath,
