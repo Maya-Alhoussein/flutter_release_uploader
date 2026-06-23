@@ -1,0 +1,22 @@
+name: flutter_release_uploader
+description: Build Flutter release APKs and upload them to Google Drive with configurable OAuth credentials.
+version: 1.0.0
+repository: https://github.com/your-org/flutter_release_uploader
+issue_tracker: https://github.com/your-org/flutter_release_uploader/issues
+
+environment:
+  sdk: ^3.10.8
+
+dependencies:
+  args: ^2.7.0
+  googleapis: ^14.0.0
+  googleapis_auth: ^1.6.0
+  http: ^1.2.0
+  path: ^1.9.1
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.6
+
+executables:
+  flutter_release_uploader:
